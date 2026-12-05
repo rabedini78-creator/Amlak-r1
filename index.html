@@ -809,7 +809,8 @@ function showSheet(html){
 function fileHtml(x,pr){
   var lb=labels(x),ph=x.photos&&x.photos.length;
   var ths=ph?x.photos.map(function(id,k){return '<button type="button" class="th" data-k="'+k+'" aria-pressed="'+(k===0)+'"><div class="art"><img src="'+photoUrl(id)+'" alt=""></div><span>'+fa(k+1)+'</span></button>'}).join(''):lb.map(function(t,k){return '<button type="button" class="th" data-k="'+k+'" aria-pressed="'+(k===0)+'"><div class="art">'+scene(x,k)+'</div><span>'+t+'</span></button>'}).join('');
-  var tour=x.tour360&&/^https:\/\//i.test(x.tour360)?'<div class="grp"><h4>بازدید مجازی ۳۶۰ درجه</h4><div id="r1Tour360" style="width:100%;height:380px;background:#172b2a;border-radius:14px;overflow:hidden"></div><div class="hint">برای مشاهده، تصویر پانورامای واقعی ۳۶۰ درجه باید در لینک ثبت‌شده موجود باشد.</div></div>':'';\n  var gal='<div class="gal"><div class="art main" id="mainPhoto">'+(ph?'<img src="'+photoUrl(x.photos[0])+'" alt="">':scene(x,0))+'<span class="badge">'+esc(CAT[x.cat])+'</span></div><div class="thumbs">'+ths+'</div>'+(ph?'':'<div class="hint">تصاویر نمونه‌اند و با عکس واقعی ملک جایگزین می‌شوند.</div>')+'</div>';
+  var tour=x.tour360&&/^https:\/\//i.test(x.tour360)?'<div class="grp"><h4>بازدید مجازی ۳۶۰ درجه</h4><div id="r1Tour360" style="width:100%;height:380px;background:#172b2a;border-radius:14px;overflow:hidden"></div><div class="hint">برای مشاهده، تصویر پانورامای واقعی ۳۶۰ درجه باید در لینک ثبت‌شده موجود باشد.</div></div>':'';
+  var gal='<div class="gal"><div class="art main" id="mainPhoto">'+(ph?'<img src="'+photoUrl(x.photos[0])+'" alt="">':scene(x,0))+'<span class="badge">'+esc(CAT[x.cat])+'</span></div><div class="thumbs">'+ths+'</div>'+(ph?'':'<div class="hint">تصاویر نمونه‌اند و با عکس واقعی ملک جایگزین می‌شوند.</div>')+'</div>';
   var qr=qrSvg(x);
   var ppm=(x.price&&x.area)?Math.round(x.price/x.area):0;
   var land=(x.type==='land'||x.type==='build');
