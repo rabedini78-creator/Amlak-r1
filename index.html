@@ -5,6 +5,18 @@
 .r1-social-links{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}
 .r1-social-links a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 15px;border:1px solid var(--gold);border-radius:12px;background:var(--surface2);color:var(--gold2);text-decoration:none;font-weight:700;font-size:14px}
 .r1-social-links a:hover,.r1-social-links a:focus-visible{background:var(--goldgrad);color:var(--goldink)}
+</style><style id="r1-assistant-style">
+#r1Assistant{position:fixed;z-index:80;bottom:18px;left:18px;font-family:var(--body)}
+#r1AssistantToggle{border:0;border-radius:999px;padding:12px 18px;background:var(--goldgrad);color:#fff;font-weight:800;box-shadow:0 8px 26px rgba(8,127,120,.25);cursor:pointer}
+#r1AssistantPanel{display:none;width:min(350px,calc(100vw - 32px));height:min(480px,70vh);margin-bottom:10px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 50px rgba(20,50,45,.18);overflow:hidden}
+#r1AssistantPanel.open{display:flex;flex-direction:column}
+#r1AssistantHead{padding:12px 14px;background:var(--surface2);font-weight:800;display:flex;justify-content:space-between;align-items:center}
+#r1AssistantLog{padding:12px;overflow:auto;display:flex;flex-direction:column;gap:10px;flex:1}
+.r1-chat-msg{padding:9px 12px;border-radius:13px;background:var(--surface2);color:var(--ink);font-size:13px;max-width:95%}
+.r1-chat-msg.user{align-self:flex-start;background:#dff3ef}
+#r1AssistantForm{display:flex;gap:7px;padding:10px;border-top:1px solid var(--line)}
+#r1AssistantInput{min-width:0;flex:1;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)}
+#r1AssistantForm button{border:0;border-radius:10px;padding:8px 13px;background:var(--gold);color:white}
 </style><style id="arvan-light-theme">
 :root{
  color-scheme:light;
@@ -24,18 +36,6 @@ body::before,header.top{background:var(--bg)}
 .mapbox{background:#eaf3f1;border-color:#c5ded7}
 .btn{box-shadow:0 5px 16px rgba(8,127,120,.12)}
 :focus-visible{outline-color:#159b91}
-</style><style id="r1-assistant-style">
-#r1Assistant{position:fixed;z-index:80;bottom:18px;left:18px;font-family:var(--body)}
-#r1AssistantToggle{border:0;border-radius:999px;padding:12px 18px;background:var(--goldgrad);color:#fff;font-weight:800;box-shadow:0 8px 26px rgba(8,127,120,.25);cursor:pointer}
-#r1AssistantPanel{display:none;width:min(350px,calc(100vw - 32px));height:min(480px,70vh);margin-bottom:10px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 50px rgba(20,50,45,.18);overflow:hidden}
-#r1AssistantPanel.open{display:flex;flex-direction:column}
-#r1AssistantHead{padding:12px 14px;background:var(--surface2);font-weight:800;display:flex;justify-content:space-between;align-items:center}
-#r1AssistantLog{padding:12px;overflow:auto;display:flex;flex-direction:column;gap:10px;flex:1}
-.r1-chat-msg{padding:9px 12px;border-radius:13px;background:var(--surface2);color:var(--ink);font-size:13px;max-width:95%}
-.r1-chat-msg.user{align-self:flex-start;background:#dff3ef}
-#r1AssistantForm{display:flex;gap:7px;padding:10px;border-top:1px solid var(--line)}
-#r1AssistantInput{min-width:0;flex:1;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)}
-#r1AssistantForm button{border:0;border-radius:10px;padding:8px 13px;background:var(--gold);color:white}
 </style></head><body>
 <title>املاک آروان ابهر</title>
 <meta name="claude:viewport-fit-sides" content="cover">
