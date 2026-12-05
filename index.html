@@ -807,7 +807,7 @@ function showSheet(html){
 function fileHtml(x,pr){
   var lb=labels(x),ph=x.photos&&x.photos.length;
   var ths=ph?x.photos.map(function(id,k){return '<button type="button" class="th" data-k="'+k+'" aria-pressed="'+(k===0)+'"><div class="art"><img src="'+photoUrl(id)+'" alt=""></div><span>'+fa(k+1)+'</span></button>'}).join(''):lb.map(function(t,k){return '<button type="button" class="th" data-k="'+k+'" aria-pressed="'+(k===0)+'"><div class="art">'+scene(x,k)+'</div><span>'+t+'</span></button>'}).join('');
-  var gal='<div class="gal"><div class="art main" id="mainPhoto">'+(ph?'<img src="'+photoUrl(x.photos[0])+'" alt="">':scene(x,0))+'<span class="badge">'+esc(CAT[x.cat])+'</span></div><div class="thumbs">'+ths+'</div>'+(ph?'':'<div class="hint">تصاویر نمونه‌اند و با عکس واقعی ملک جایگزین می‌شوند.</div>')+'</div>';
+  var tour=x.tour360&&/^https:\\/\\//i.test(x.tour360)?'<div class="grp"><h4>بازدید مجازی ۳۶۰ درجه</h4><div id="r1Tour360" style="width:100%;height:380px;background:#172b2a;border-radius:14px;overflow:hidden"></div><div class="hint">برای مشاهده، تصویر پانورامای واقعی ۳۶۰ درجه باید در لینک ثبت‌شده موجود باشد.</div></div>':'';\n  var gal='<div class="gal"><div class="art main" id="mainPhoto">'+(ph?'<img src="'+photoUrl(x.photos[0])+'" alt="">':scene(x,0))+'<span class="badge">'+esc(CAT[x.cat])+'</span></div><div class="thumbs">'+ths+'</div>'+(ph?'':'<div class="hint">تصاویر نمونه‌اند و با عکس واقعی ملک جایگزین می‌شوند.</div>')+'</div>';
   var qr=qrSvg(x);
   var ppm=(x.price&&x.area)?Math.round(x.price/x.area):0;
   var land=(x.type==='land'||x.type==='build');
@@ -829,7 +829,7 @@ function fileHtml(x,pr){
     +'<div class="fw3">'+(x.desc?'<div class="fb wide"><span class="fl">توضیحات</span><span class="fv">'+esc(x.desc)+'</span></div>':'')+pri+'</div></div>';
   var gl=x.lat?'<a class="btn ghost" href="https://www.google.com/maps?q='+x.lat+','+x.lng+'" target="_blank" rel="noopener" style="text-decoration:none">مشاهده‌ی لوکیشن روی نقشه</a>':'';
   var mp=(x.mx!=null||x.lat)?'<div class="grp"><h4>موقعیت ملک</h4>'+(x.mx!=null?'<div class="mapbox mini">'+cityMapSvg([x],null).replace('id="mapsvg"','')+'</div><div class="hint">نقشه‌ی شماتیک شهر</div>':'')+(x.lat?'<div class="row">'+gl+'<span class="count num" dir="ltr">'+x.lat+', '+x.lng+'</span></div>':'')+'</div>':'';
-  return gal+'<div class="in"><div class="top2"><div class="ttl"><h2 id="dTitle">'+esc(x.title)+'</h2>'+priceHtml(x)+'</div><div class="qr">'+(qr?'<div class="qrbox">'+qr+'</div>':'')+'<b class="code num">'+code(x)+'</b><small>کد فایل'+(qr?' و بارکد QR':'')+'</small></div></div>'+form+((x.tags||[]).length?'<div class="tags">'+x.tags.map(function(t){return '<span>'+esc(t)+'</span>'}).join('')+'</div>':'')+mp+'<div class="row"><button class="btn" type="button" id="askBtn">درخواست بازدید</button><button class="btn ghost callbtn" type="button">ارتباط با ما</button><button class="btn ghost" type="button" id="closeBtn">بستن</button></div></div>'}
+  return gal+'<div class="in"><div class="top2"><div class="ttl"><h2 id="dTitle">'+esc(x.title)+'</h2>'+priceHtml(x)+'</div><div class="qr">'+(qr?'<div class="qrbox">'+qr+'</div>':'')+'<b class="code num">'+code(x)+'</b><small>کد فایل'+(qr?' و بارکد QR':'')+'</small></div></div>'+form+((x.tags||[]).length?'<div class="tags">'+x.tags.map(function(t){return '<span>'+esc(t)+'</span>'}).join('')+'</div>':'')+mp+tour+'<div class="row"><button class="btn" type="button" id="askBtn">درخواست بازدید</button><button class="btn ghost callbtn" type="button">ارتباط با ما</button><button class="btn ghost" type="button" id="closeBtn">بستن</button></div></div>'}
 function bump(k){
   try{
     if(!db||isOwner)return;
@@ -837,13 +837,21 @@ function bump(k){
     if(localStorage.getItem(key))return;
     localStorage.setItem(key,'1');
     db.doc('stats/'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)).set({k:k,t:Date.now()}).catch(function(){})}catch(e){}}
+function renderTour360(x){
+ if(!x||!x.tour360||!/^https:\\/\\//i.test(x.tour360))return;
+ var el=document.getElementById('r1Tour360');if(!el)return;
+ function boot(){if(window.pannellum){window.pannellum.viewer('r1Tour360',{type:'equirectangular',panorama:x.tour360,autoLoad:true,showZoomCtrl:true});}}
+ if(window.pannellum){boot();return}
+ if(!document.getElementById('r1-pano-css')){var c=document.createElement('link');c.id='r1-pano-css';c.rel='stylesheet';c.href='https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css';document.head.appendChild(c)}
+ if(!document.getElementById('r1-pano-js')){var j=document.createElement('script');j.id='r1-pano-js';j.src='https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js';j.onload=boot;document.head.appendChild(j)}
+}
 function openItem(id){
   var x=L.filter(function(i){return i.id===id})[0];if(!x)return;
   curItem=x;curOpen=id;bump(x.id);
   try{location.hash='file-'+id}catch(e){}
-  showSheet(fileHtml(x,isOwner&&PRIV[id]?PRIV[id]:null));
+  showSheet(fileHtml(x,isOwner&&PRIV[id]?PRIV[id]:null));renderTour360(x);
   if(isOwner&&db&&!x.sample&&PRIV[id]===undefined){
-    db.doc('private/'+id).get().then(function(s){PRIV[id]=s.exists?s.data():null;if(curOpen===id&&PRIV[id])showSheet(fileHtml(x,PRIV[id]))},function(){})}
+    db.doc('private/'+id).get().then(function(s){PRIV[id]=s.exists?s.data():null;if(curOpen===id&&PRIV[id]){showSheet(fileHtml(x,PRIV[id]));renderTour360(x)}},function(){})}
   document.getElementById('askBtn').onclick=function(){
     closeItem();document.getElementById('contact').scrollIntoView()}}
 function fmt(n){return n.slice(0,4)+' '+n.slice(4,7)+' '+n.slice(7)}
@@ -963,7 +971,7 @@ function fileForm(){
    +fld('eShare','تقسیم سهم (مشارکت)',x.share||'')+fld('eUnits','واحد قابل ساخت',x.units||'','number')+fld('eUsage','کاربری (زمین)',x.usage||'')+fld('eDelivery','سال تحویل',x.delivery||'')
    +'</div><div class="fsec">امکانات</div><div class="amen edit">'+AMEN.map(function(a,i){var on=(x.am||[]).indexOf(a)>=0||(a==='آسانسور'&&x.elev);return '<label class="ck2"><input type="checkbox" class="eAm" value="'+a+'"'+(on?' checked':'')+'> '+a+'</label>'}).join('')+'</div>'
    +'<div class="fgrid">'+fld('eTags','ویژگی‌ها (با ویرگول جدا کنید)',(x.tags||[]).join('، '),'text',{wide:true})+fld('eDesc','توضیحات',x.desc||'','area',{wide:true})+'</div>'
-   +'<div class="fsec">موقعیت واقعی ملک <span class="count">در Google Maps روی محل ملک نگه دارید، مختصات را کپی کنید و اینجا بگذارید (یا لینک نقشه را بچسبانید)</span></div><div class="fgrid">'+fld('eLoc','مختصات یا لینک نقشه',x.lat?x.lat+', '+x.lng:'','text',{wide:true,dir:'ltr'})+'</div>'
+   +'<div class="fsec">موقعیت واقعی ملک <span class="count">در Google Maps روی محل ملک نگه دارید، مختصات را کپی کنید و اینجا بگذارید (یا لینک نقشه را بچسبانید)</span></div><div class="fgrid">'+fld('eLoc','مختصات یا لینک نقشه',x.lat?x.lat+', '+x.lng:'','text',{wide:true,dir:'ltr'})+fld('eTour360','لینک تصویر پانورامای ۳۶۰ درجه',x.tour360||'','text',{wide:true,dir:'ltr'})+'</div>'
    +'<div class="fsec">موقعیت روی نقشه‌ی شماتیک ابهر <span class="count">روی نقشه بزنید تا موقعیت ملک ثبت شود</span></div><div class="mapbox pick" id="pickMap">'+cityMapSvg([],x)+'</div><div class="count" id="pickInfo">'+(x.mx!=null?'موقعیت ثبت شد.':'هنوز موقعیتی انتخاب نشده است.')+'</div>'
    +'<div class="fsec">عکس‌ها</div><div class="thumbrow" id="edPhotos">'+photoThumbs(x)+'</div><div class="row">'+(assetsApi?'<label class="btn ghost sm" style="cursor:pointer">افزودن عکس<input id="edUp" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden></label>':'<span class="count">بارگذاری عکس در این نمایش در دسترس نیست.</span>')+'<span class="count" id="upInfo"></span></div>'
    +'<div class="fsec">اطلاعات خصوصی مالک <span class="count">فقط مدیر می‌بیند و در سایت نمایش داده نمی‌شود</span></div><div class="fgrid">'+fld('pName','نام مالک',p.ownerName||'')+fld('pPhone','موبایل مالک',p.ownerPhone||'','tel',{dir:'ltr'})+fld('pAddr','آدرس دقیق',p.address||'','text',{wide:true})+fld('pNote','یادداشت',p.note||'','text',{wide:true})+'</div>'
@@ -1007,7 +1015,7 @@ function parseLoc(s){
   return [a,b]}
 function collectFile(){
   var x=ed.data,am=[].slice.call(document.querySelectorAll('.eAm:checked')).map(function(c){return c.value});
-  var d={n:x.n,cat:gv('eCat'),type:gv('eType'),hood:gv('eHood'),dir:gv('eDir'),status:gv('eStat'),title:gv('eTitle'),area:gn('eArea'),year:gn('eYear'),rooms:gn('eRooms'),floor:gv('eFloor'),floors:gn('eFloors'),per:gn('ePer'),park:gn('ePark'),storArea:gn('eStor'),yard:gn('eYard'),balc:gn('eBalc'),deed:gv('eDeed'),mat:gv('eMat'),cab:gv('eCab'),facade:gv('eFacade'),kit:gv('eKit'),heat:gv('eHeat'),cool:gv('eCool'),price:Math.round(gn('ePrice')*1e6),deposit:Math.round(gn('eDep')*1e6),rent:Math.round(gn('eRent')*1e6),share:gv('eShare'),units:gn('eUnits'),usage:gv('eUsage'),delivery:gv('eDelivery'),desc:gv('eDesc'),tags:gv('eTags').split(/[،,]/).map(function(s){return s.trim()}).filter(Boolean),am:am,elev:am.indexOf('آسانسور')>=0,photos:x.photos||[],h:(x.n%4)+1,at:x.at||Date.now()};
+  var d={n:x.n,cat:gv('eCat'),type:gv('eType'),hood:gv('eHood'),dir:gv('eDir'),status:gv('eStat'),title:gv('eTitle'),area:gn('eArea'),year:gn('eYear'),rooms:gn('eRooms'),floor:gv('eFloor'),floors:gn('eFloors'),per:gn('ePer'),park:gn('ePark'),storArea:gn('eStor'),yard:gn('eYard'),balc:gn('eBalc'),deed:gv('eDeed'),mat:gv('eMat'),cab:gv('eCab'),facade:gv('eFacade'),kit:gv('eKit'),heat:gv('eHeat'),cool:gv('eCool'),price:Math.round(gn('ePrice')*1e6),deposit:Math.round(gn('eDep')*1e6),rent:Math.round(gn('eRent')*1e6),share:gv('eShare'),units:gn('eUnits'),usage:gv('eUsage'),delivery:gv('eDelivery'),desc:gv('eDesc'),tags:gv('eTags').split(/[،,]/).map(function(s){return s.trim()}).filter(Boolean),am:am,elev:am.indexOf('آسانسور')>=0,photos:x.photos||[],tour360:gv('eTour360'),h:(x.n%4)+1,at:x.at||Date.now()};
   if(x.mx!=null){d.mx=x.mx;d.my=x.my}
   var lc=gv('eLoc');
   if(lc){var pl=parseLoc(lc);if(!pl){d.__badloc=true}else{d.lat=pl[0];d.lng=pl[1]}}
