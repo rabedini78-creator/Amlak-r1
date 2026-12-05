@@ -24,6 +24,18 @@ body::before,header.top{background:var(--bg)}
 .mapbox{background:#eaf3f1;border-color:#c5ded7}
 .btn{box-shadow:0 5px 16px rgba(8,127,120,.12)}
 :focus-visible{outline-color:#159b91}
+</style><style id="r1-assistant-style">
+#r1Assistant{position:fixed;z-index:80;bottom:18px;left:18px;font-family:var(--body)}
+#r1AssistantToggle{border:0;border-radius:999px;padding:12px 18px;background:var(--goldgrad);color:#fff;font-weight:800;box-shadow:0 8px 26px rgba(8,127,120,.25);cursor:pointer}
+#r1AssistantPanel{display:none;width:min(350px,calc(100vw - 32px));height:min(480px,70vh);margin-bottom:10px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 50px rgba(20,50,45,.18);overflow:hidden}
+#r1AssistantPanel.open{display:flex;flex-direction:column}
+#r1AssistantHead{padding:12px 14px;background:var(--surface2);font-weight:800;display:flex;justify-content:space-between;align-items:center}
+#r1AssistantLog{padding:12px;overflow:auto;display:flex;flex-direction:column;gap:10px;flex:1}
+.r1-chat-msg{padding:9px 12px;border-radius:13px;background:var(--surface2);color:var(--ink);font-size:13px;max-width:95%}
+.r1-chat-msg.user{align-self:flex-start;background:#dff3ef}
+#r1AssistantForm{display:flex;gap:7px;padding:10px;border-top:1px solid var(--line)}
+#r1AssistantInput{min-width:0;flex:1;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)}
+#r1AssistantForm button{border:0;border-radius:10px;padding:8px 13px;background:var(--gold);color:white}
 </style></head><body>
 <title>املاک آروان ابهر</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -602,7 +614,14 @@ header.top,.card,.panel,.tpanel,.svc div,.contact,.lrow,.formwin,.row,.qrwrap,.a
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle" id="sheet"></div>
 </div>
 
-<div class="adm" id="adm" hidden>
+<div id="r1Assistant">
+ <div id="r1AssistantPanel" aria-label="دستیار جستجوی املاک">
+  <div id="r1AssistantHead"><span>دستیار املاک آروان</span><button type="button" id="r1AssistantClose" aria-label="بستن">×</button></div>
+  <div id="r1AssistantLog" aria-live="polite"><div class="r1-chat-msg">سلام! من دستیار راهنمای سایت هستم. می‌توانم فایل‌های ثبت‌شده را بر اساس محله، نوع ملک یا بودجه پیدا کنم. پاسخ‌ها از اطلاعات موجود سایت هستند.</div></div>
+  <form id="r1AssistantForm"><input id="r1AssistantInput" placeholder="مثلاً آپارتمان در بلوار معلم" autocomplete="off"><button type="submit">ارسال</button></form>
+ </div>
+ <button type="button" id="r1AssistantToggle">دستیار املاک</button>
+</div>\n<div class="adm" id="adm" hidden>
   <div class="admbox" role="dialog" aria-modal="true" aria-labelledby="admT">
     <div class="admhead"><h2 id="admT">پنل مدیریت</h2><div class="row"><button class="btn ghost sm" type="button" data-act="lock">قفل کردن</button><button class="btn ghost sm" type="button" data-act="admClose">بستن</button></div></div>
     <div class="admtabs" id="admTabs"></div>
@@ -704,9 +723,36 @@ function cityMapSvg(pins,pick){
     s+='<g class="pin" data-id="'+esc(p.id)+'" transform="translate('+p.mx+' '+p.my+')"><title>'+esc(p.title)+'</title><path d="M0 0c-12-14-20-22-20-34a20 20 0 0 1 40 0c0 12-8 20-20 34z" fill="var(--gold)" stroke="var(--bg)" stroke-width="3"/><circle cy="-34" r="7" fill="var(--bg)"/></g>'});
   if(pick&&pick.mx!=null)s+='<g class="pin sel" transform="translate('+pick.mx+' '+pick.my+')"><path d="M0 0c-14-16-24-26-24-40a24 24 0 0 1 48 0c0 14-10 24-24 40z" fill="var(--bad)" stroke="#fff" stroke-width="3"/><circle cy="-40" r="8" fill="#fff"/></g>';
   return s+'</svg>'}
+var r1LeafletMap=null,r1MapMarkers=[];
 function drawCityMap(){
   var el=document.getElementById('cityMap');
-  el.innerHTML=cityMapSvg(L.filter(function(x){return x.mx!=null}));
+  if(!el)return;
+  el.innerHTML='<div id="r1RealMap" role="application" aria-label="نقشه واقعی شهر ابهر" style="width:100%;height:430px;min-height:320px;background:#eaf3f1"></div><div class="hint" id="r1MapHint">نقشه خیابانی OpenStreetMap · موقعیت مرکز شهر ابهر</div>';
+  function start(){
+    if(!window.L||!document.getElementById('r1RealMap'))return;
+    if(r1LeafletMap){r1LeafletMap.remove();r1LeafletMap=null}
+    r1LeafletMap=window.L.map('r1RealMap',{scrollWheelZoom:false}).setView([36.1468,49.2180],14);
+    window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(r1LeafletMap);
+    window.L.marker([36.1468,49.2180]).addTo(r1LeafletMap).bindPopup('مرکز شهر ابهر');
+    var exact=0;
+    L.forEach(function(x){
+      var lat=Number(x.lat),lng=Number(x.lng);
+      if(Number.isFinite(lat)&&Number.isFinite(lng)&&lat>35.8&&lat<36.5&&lng>48.8&&lng<49.6){
+        exact++;
+        window.L.marker([lat,lng]).addTo(r1LeafletMap).bindPopup('<b>'+esc(x.title)+'</b><br>'+esc(x.hood)+'<br><button type="button" onclick="openItem(\''+esc(x.id)+'\')">مشاهده فایل</button>');
+      }
+    });
+    var h=document.getElementById('r1MapHint');
+    if(h)h.textContent=exact?'نقشه واقعی ابهر · '+fa(exact)+' ملک با مختصات ثبت‌شده':'نقشه واقعی ابهر · برای نمایش نشانگر هر ملک، مختصات دقیق آن باید در پرونده ملک ثبت شود. موقعیت‌های حدسی نمایش داده نمی‌شوند.';
+    setTimeout(function(){if(r1LeafletMap)r1LeafletMap.invalidateSize()},150);
+  }
+  if(window.L){start();return}
+  if(!document.getElementById('r1-leaflet-css')){
+    var c=document.createElement('link');c.id='r1-leaflet-css';c.rel='stylesheet';c.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);
+  }
+  if(!document.getElementById('r1-leaflet-js')){
+    var j=document.createElement('script');j.id='r1-leaflet-js';j.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';j.onload=start;j.onerror=function(){el.innerHTML='<div class="empty">بارگذاری نقشه آنلاین ممکن نشد. اتصال اینترنت را بررسی کنید. <a href="https://www.openstreetmap.org/#map=14/36.1468/49.2180" target="_blank" rel="noopener">باز کردن نقشه ابهر</a></div>'};document.head.appendChild(j);
+  }
 }
 
 /* فیلتر و لیست */
@@ -1358,7 +1404,29 @@ document.getElementById('jNext').addEventListener('click',function(){jCur=jStart
 document.getElementById('jPrev').addEventListener('click',function(){jCur=jStart(jAdd(jCur,-1));jDraw()});
 document.getElementById('jToday').addEventListener('click',function(){jCur=jStart(new Date(new Date().setHours(12,0,0,0)));jDraw()});
 jDraw();
-render();fromHash();initDb();
+
+/* دستیار راهنمای فایل‌ها؛ پاسخ‌ها فقط از داده‌های موجود سایت ساخته می‌شوند */
+(function(){
+ var panel=document.getElementById('r1AssistantPanel'),log=document.getElementById('r1AssistantLog'),input=document.getElementById('r1AssistantInput');
+ if(!panel||!log||!input)return;
+ function msg(t,who){var d=document.createElement('div');d.className='r1-chat-msg'+(who?' user':'');d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight}
+ document.getElementById('r1AssistantToggle').onclick=function(){panel.classList.toggle('open')};
+ document.getElementById('r1AssistantClose').onclick=function(){panel.classList.remove('open')};
+ document.getElementById('r1AssistantForm').onsubmit=function(e){
+  e.preventDefault();var q=input.value.trim();if(!q)return;msg(q,true);input.value='';
+  var z=q.toLowerCase(),found=L.filter(function(x){
+   var hay=(x.title+' '+x.hood+' '+(TYPE[x.type]||'')+' '+(CAT[x.cat]||'')).toLowerCase();
+   var terms=z.split(/\s+/).filter(function(w){return w.length>2});
+   return terms.some(function(w){return hay.indexOf(w)>=0})||((z.indexOf('آپارتمان')>=0||z.indexOf('اپارتمان')>=0)&&x.type==='apartment')||(z.indexOf('ویلا')>=0&&x.type==='garden')||(z.indexOf('زمین')>=0&&x.type==='land');
+  }).slice(0,5);
+  if(/سلام|درود/.test(q)){msg('سلام، خوش آمدید. برای جستجو نام محله یا نوع ملک را بنویسید.');return}
+  if(/تماس|شماره|مشاور/.test(q)){msg('برای ارتباط، از بخش «تماس با ما» یا دکمه ارتباط با ما استفاده کنید.');return}
+  if(/نقشه/.test(q)){msg('نقشه واقعی ابهر در بخش «نقشه ابهر» صفحه قرار دارد. برای نشان دادن محل دقیق هر فایل، مختصات آن باید ثبت شده باشد.');document.getElementById('mapsec').scrollIntoView({behavior:'smooth'});return}
+  if(found.length){msg('این فایل‌ها با جستجوی شما تطبیق دارند: '+found.map(function(x){return x.title+'، '+x.hood+'، '+priceHtml(x).replace(/<[^>]*>/g,' ')}).join(' | ')+' . برای دیدن جزئیات، روی فایل در فهرست املاک بزنید.')}
+  else msg('در اطلاعات فعلی سایت مورد منطبق پیدا نکردم. نام محله، نوع ملک یا عبارت کوتاه‌تری وارد کنید؛ یا از بخش تماس با ما راهنمایی بگیرید.');
+ };
+})();
+\nrender();fromHash();initDb();
 </script>
 
 </body></html>
