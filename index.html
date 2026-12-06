@@ -812,7 +812,7 @@ function drawCityMap(){
     r1LeafletMap=window.L.map('r1RealMap',{scrollWheelZoom:false}).setView([36.1468,49.2180],14);
     var r1TileSources=[
       {url:'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',opts:{subdomains:'abc',maxZoom:19,attribution:'&copy; OpenStreetMap'}},
-      {url:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',opts:{subdomains:'abcd',maxZoom:20,attribution:'&copy; OpenStreetMap &copy; CARTO'}}
+      {url:'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',opts:{subdomains:'abcd',maxZoom:20,attribution:'&copy; OpenStreetMap &copy; CARTO'}}
     ];
     var r1TileIndex=0,r1TileErrors=0,r1TileLayer=null,r1TileFallbackUsed=false;
     function loadR1Tiles(){
@@ -1554,37 +1554,31 @@ render();fromHash();initDb();
 
 
 <style id="arvan-modern-refinement">
-/* ARVAN: modern, minimal warm-white + deep navy + restrained bronze */
-:root{
- --bg:#f1f3f2;--surface:#ffffff;--surface2:#eef1f2;--ink:#1d3040;--muted:#697987;--line:#dce2e5;
- --gold:#a98559;--gold2:#876844;--goldink:#fff;--gsoft:#eee5d9;
- --art1:#f3f2ee;--art2:#e8e9e6;--art3:#c8d0d1;--hero-ink:#1d3040;--hero-gold:#a98559;
- --goldgrad:linear-gradient(135deg,#a98559 0%,#c2a47d 100%);
-}
-html,body{background:#f1f3f2!important;color:#1d3040}
-body::before{background:#f1f3f2!important}
-header.top{background:rgba(255,255,255,.97)!important;border-bottom:1px solid #dce2e5!important}
-.brand b{color:#1d3040!important}
-.brand small{color:#71808b!important}
-.hero{background:linear-gradient(120deg,#f7f6f2 0%,#eef1f0 58%,#e7ecec 100%)!important;border-color:#dce2e5!important;color:#1d3040!important}
-.hero h1{color:#1d3040!important}
-.hero .eyebrow{color:#a98559!important}
-.arvan-tagline{color:#876844!important}
-.hero p.lead{color:#697987!important}
-.panel,.sheet,.admbox,.formwin,.contact,.tpanel{background:#fff!important;border-color:#dce2e5!important}
-.card,.svc>div{background:#fff!important;border-color:#e0e5e6!important}
-.card:hover{border-color:#b9c5c9!important}
-.block .head h2{color:#24394a!important}
-.svc h3{color:#30495b!important}
-.svc p{color:#71808b!important}
-.banner{background:linear-gradient(135deg,#f5f3ee,#edf0ef)!important;border-color:#dce2e5!important}
-.mapbox{background:#edf1f0!important;border-color:#dce2e5!important}
-.chip{background:#f2f4f3!important;border-color:#dce2e5!important;color:#435767!important}
-.btn,#r1AssistantToggle{background:linear-gradient(135deg,#24394a,#344f63)!important;color:#fff!important}
-.btn.ghost{background:#fff!important;color:#30495b!important;border-color:#d4dcdf!important}
-footer,.footer{background:#e9edec!important;color:#647583!important;border-top-color:#dce2e5!important}
-:focus-visible{outline-color:#a98559!important}
-@media(max-width:640px){.hero{background:linear-gradient(160deg,#f7f6f2,#e9eeed)!important}}
+/* ARVAN R1: restored luxury black and gold visual system */
+:root{--bg:#09090b!important;--surface:#111114!important;--surface2:#19191d!important;--ink:#f3eee4!important;--muted:#aaa294!important;--line:#393329!important;--gold:#c9a45c!important;--gold2:#ecd29a!important;--goldink:#17120a!important;--gsoft:#2a2314!important;--art1:#17171b!important;--art2:#24211b!important;--art3:#c9a45c!important;--hero-ink:#f3eee4!important;--hero-gold:#ecd29a!important;--goldgrad:linear-gradient(135deg,#9b7a33 0%,#ecd29a 46%,#b8914a 100%)!important;color-scheme:dark}
+html,body{background:#09090b!important;color:#f3eee4!important}body::before{background:#09090b!important}
+header.top{background:rgba(9,9,11,.94)!important;border-bottom:1px solid rgba(201,164,92,.32)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.brand b{color:#ecd29a!important}.brand small{color:#aaa294!important}
+.hero{background:radial-gradient(70% 90% at 90% 0%,rgba(201,164,92,.25),transparent 60%),linear-gradient(145deg,#070708,#151419 65%,#09090b)!important;border-color:rgba(201,164,92,.48)!important;color:#f3eee4!important}
+.hero h1{color:#f3eee4!important}.hero .eyebrow,.arvan-tagline{color:#ecd29a!important}.hero p.lead{color:#d1c8b8!important}
+.panel,.sheet,.admbox,.formwin,.contact,.tpanel{background:rgba(17,17,20,.96)!important;border-color:rgba(201,164,92,.38)!important;color:#f3eee4!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.card,.svc>div{background:#111114!important;border-color:#393329!important;color:#f3eee4!important}.card:hover{border-color:#c9a45c!important;box-shadow:0 18px 42px rgba(0,0,0,.42),0 0 0 1px rgba(201,164,92,.12)!important}
+.block .head h2,.svc h3{color:#ecd29a!important}.svc p{color:#aaa294!important}
+.banner{background:radial-gradient(70% 120% at 100% 0%,rgba(201,164,92,.18),transparent 60%),linear-gradient(135deg,#0c0c0f,#17161b)!important;border-color:rgba(201,164,92,.38)!important}
+.mapbox{background:#111114!important;border-color:rgba(201,164,92,.55)!important;box-shadow:0 16px 42px rgba(0,0,0,.35)}#r1RealMap{background:#17171b!important}
+#r1MapHint{padding:9px 12px;background:#111114;color:#ecd29a;border-top:1px solid rgba(201,164,92,.25)}
+#r1RealMap .leaflet-control-zoom a{background:rgba(17,17,20,.92)!important;color:#ecd29a!important;border-color:#51432a!important;backdrop-filter:blur(10px)}
+#r1RealMap .leaflet-control-attribution{background:rgba(17,17,20,.82)!important;color:#d0c4ae!important}#r1RealMap .leaflet-control-attribution a{color:#ecd29a!important}
+#r1RealMap .leaflet-popup-content-wrapper,#r1RealMap .leaflet-popup-tip{background:#17171b!important;color:#f3eee4!important;border:1px solid #8e713a}
+#r1RealMap .leaflet-popup-content button{background:linear-gradient(135deg,#9b7a33,#ecd29a)!important;color:#17120a!important;border:0;border-radius:8px;padding:6px 12px;font-weight:700}
+.chip{background:rgba(25,25,29,.92)!important;border-color:#393329!important;color:#e9dfcf!important}.chip:hover{border-color:#c9a45c!important}
+.btn,#r1AssistantToggle{background:linear-gradient(135deg,#9b7a33,#ecd29a 48%,#b8914a)!important;color:#17120a!important;border:1px solid rgba(236,210,154,.65)!important;box-shadow:0 8px 22px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.32)!important}
+.btn.ghost{background:rgba(255,255,255,.055)!important;color:#ecd29a!important;border:1px solid rgba(201,164,92,.65)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.btn.danger{background:rgba(232,129,111,.08)!important;color:#e8816f!important}
+.btn:hover,.chip:hover{filter:brightness(1.08)}button,.chip,.area,.admtab,.gbtn,.ctab{transition:background .18s,border-color .18s,transform .18s,box-shadow .18s}.btn:active,.chip:active{transform:translateY(1px)}
+.area{background:#111114!important;border-color:#393329!important;color:#e9dfcf!important}.area[aria-pressed=true]{background:var(--goldgrad)!important;color:#17120a!important}
+footer,.footer{background:#09090b!important;color:#aaa294!important;border-top-color:rgba(201,164,92,.3)!important}:focus-visible{outline-color:#ecd29a!important}
+@media(max-width:640px){.hero{background:radial-gradient(80% 80% at 100% 0%,rgba(201,164,92,.22),transparent 60%),linear-gradient(160deg,#070708,#151419)!important}}
 </style>
 
 
