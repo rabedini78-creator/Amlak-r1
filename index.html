@@ -810,7 +810,29 @@ function drawCityMap(){
     if(!window.L||!document.getElementById('r1RealMap'))return;
     if(r1LeafletMap){r1LeafletMap.remove();r1LeafletMap=null}
     r1LeafletMap=window.L.map('r1RealMap',{scrollWheelZoom:false}).setView([36.1468,49.2180],14);
-    window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(r1LeafletMap);
+    var r1TileSources=[
+      {url:'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',opts:{subdomains:'abc',maxZoom:19,attribution:'&copy; OpenStreetMap'}},
+      {url:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',opts:{subdomains:'abcd',maxZoom:20,attribution:'&copy; OpenStreetMap &copy; CARTO'}}
+    ];
+    var r1TileIndex=0,r1TileErrors=0,r1TileLayer=null,r1TileFallbackUsed=false;
+    function loadR1Tiles(){
+      if(r1TileLayer)r1LeafletMap.removeLayer(r1TileLayer);
+      var src=r1TileSources[r1TileIndex];
+      r1TileLayer=window.L.tileLayer(src.url,src.opts).addTo(r1LeafletMap);
+      r1TileLayer.on('tileerror',function(){
+        r1TileErrors++;
+        if(r1TileErrors>=3&&!r1TileFallbackUsed&&r1TileIndex<r1TileSources.length-1){
+          r1TileFallbackUsed=true;r1TileIndex++;r1TileErrors=0;loadR1Tiles();
+          var hint=document.getElementById('r1MapHint');
+          if(hint)hint.textContent='در حال استفاده از منبع جایگزین نقشه…';
+        }
+      });
+      r1TileLayer.on('load',function(){
+        var hint=document.getElementById('r1MapHint');
+        if(hint&&r1TileIndex>0)hint.textContent='نقشه خیابانی ابهر · منبع جایگزین فعال است';
+      });
+    }
+    loadR1Tiles();
     window.L.marker([36.1468,49.2180]).addTo(r1LeafletMap).bindPopup('مرکز شهر ابهر');
     var exact=0;
     L.forEach(function(x){
