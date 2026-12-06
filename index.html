@@ -826,10 +826,22 @@ function drawCityMap(){
   }
   if(window.L){start();return}
   if(!document.getElementById('r1-leaflet-css')){
-    var c=document.createElement('link');c.id='r1-leaflet-css';c.rel='stylesheet';c.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);
+    var c=document.createElement('link');c.id='r1-leaflet-css';c.rel='stylesheet';
+    c.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    c.onerror=function(){c.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'};
+    document.head.appendChild(c);
   }
   if(!document.getElementById('r1-leaflet-js')){
-    var j=document.createElement('script');j.id='r1-leaflet-js';j.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';j.onload=start;j.onerror=function(){el.innerHTML='<div class="empty">بارگذاری نقشه آنلاین ممکن نشد. اتصال اینترنت را بررسی کنید. <a href="https://www.openstreetmap.org/#map=14/36.1468/49.2180" target="_blank" rel="noopener">باز کردن نقشه ابهر</a></div>'};document.head.appendChild(j);
+    var j=document.createElement('script');j.id='r1-leaflet-js';
+    j.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    j.onload=start;
+    j.onerror=function(){
+      if(j.dataset.fallback!=='1'){
+        j.dataset.fallback='1';j.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';return;
+      }
+      el.innerHTML='<div class="empty">بارگذاری کتابخانه نقشه انجام نشد. <a href="https://www.openstreetmap.org/#map=14/36.1468/49.2180" target="_blank" rel="noopener">مشاهده نقشه ابهر</a></div>';
+    };
+    document.head.appendChild(j);
   }
 }
 
